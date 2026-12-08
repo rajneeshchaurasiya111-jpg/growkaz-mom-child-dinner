@@ -56,19 +56,19 @@ CAST["bacha"] = dict(
 )
 
 # Register custom expressions & poses on the kit dictionaries
-EXPR["mom_love"] = dict(brow=-3, smile=7, look=2.4, lid=0.05)
-EXPR["mom_beam"] = dict(brow=-4, smile=8, look=2.4, lid=0.14)
-EXPR["kid_eager"] = dict(brow=-3, smile=5, look=0.8, lid=0.04)
-EXPR["kid_bite"] = dict(brow=-5, smile=4, look=0.4, lid=0.06, mouth_o=True)
-EXPR["kid_yum"] = dict(brow=-4, smile=8, look=1.8, lid=0.22)
+EXPR["mom_love"] = dict(brow=-3, smile=7, look=4.2, lid=0.05)
+EXPR["mom_beam"] = dict(brow=-4, smile=8, look=4.4, lid=0.14)
+EXPR["kid_eager"] = dict(brow=-3, smile=5, look=0.5, lid=0.04)
+EXPR["kid_bite"] = dict(brow=-5, smile=4, look=0.2, lid=0.06, mouth_o=True)
+EXPR["kid_yum"] = dict(brow=-4, smile=8, look=3.2, lid=0.20)
 
 # Child arm angles: scoop at thali -> lift -> reach mouth
-POSES["eat_scoop"] = dict(ba1=0.16, ba2=-0.95, fa1=-0.20, fa2=-0.82)
+POSES["eat_scoop"] = dict(ba1=0.16, ba2=-0.95, fa1=-0.22, fa2=-0.78)
 POSES["eat_mid"] = dict(ba1=0.14, ba2=-0.92, fa1=-0.05, fa2=1.45)
 POSES["eat_bite"] = dict(ba1=0.14, ba2=-0.92, fa1=0.26, fa2=2.66)
-# Mom warm seated poses (flip=True mirrors front arm toward child & table)
-POSES["mom_watch"] = dict(ba1=0.20, ba2=-1.10, fa1=-0.38, fa2=-1.28)
-POSES["mom_serve"] = dict(ba1=0.18, ba2=-1.05, fa1=-0.62, fa2=-0.88)
+# Mom warm seated poses (hand rests comfortably near table & center serving bowl)
+POSES["mom_watch"] = dict(ba1=0.20, ba2=-1.10, fa1=-0.12, fa2=-0.88)
+POSES["mom_serve"] = dict(ba1=0.18, ba2=-1.05, fa1=-0.22, fa2=-1.08)
 
 CHILD_CX, CHILD_CY, CHILD_SC = 695.0, 1055.0, 1.24
 MOM_CX, MOM_CY, MOM_SC = 1235.0, 1140.0, 1.62
@@ -243,7 +243,7 @@ def _draw_dining_chairs(c):
         fs(c, hexc("562e1b"), 2.2)
 
 
-def _draw_child_spoon_hand(c, cx, cy, sc, t, a1, a2, food_on_spoon=True):
+def _draw_child_spoon_hand(c, cx, cy, sc, t, a1, a2, food_on_spoon=True, spoon_rot=0.45):
     """
     Draws a steel spoon locked precisely to the child's front hand coordinates.
     Mirrors engine.character() + arm() transforms identically so zero drift occurs.
@@ -268,8 +268,7 @@ def _draw_child_spoon_hand(c, cx, cy, sc, t, a1, a2, food_on_spoon=True):
     # Steel spoon gripped in hand (hand center at (0, 84))
     c.save()
     c.translate(0, 84)
-    # Angle spoon slightly outward toward mouth / bowl
-    c.rotate(0.45)
+    c.rotate(spoon_rot)
     # Handle
     rrect(c, -3.5, -6, 7, 50, 3.5)
     fs(c, hexc("d6dde6"), 2.0)
@@ -400,7 +399,10 @@ def _draw_dining_table(c, t):
         c.line_to(1780, gy)
         stroke(c, 1.8, hexc("562b14", 0.38))
 
-    # Front table apron & legs
+    # Front table apron, under-table shadow & legs
+    c.rectangle(130, 917, 1660, 260)
+    c.set_source_rgba(0.03, 0.015, 0.015, 0.38)
+    c.fill()
     rrect(c, 60, 875, 1800, 42, 6)
     fs(c, hexc("592d17"), 3.4)
     for lx in (130, 1740):
@@ -408,29 +410,29 @@ def _draw_dining_table(c, t):
         fs(c, hexc("4a2412"), 3.2)
 
     # Embroidered cream cloth runner down the middle of the table
-    poly(c, [(830, 700), (1090, 700), (1145, 875), (775, 875)])
+    poly(c, [(855, 700), (1115, 700), (1170, 875), (800, 875)])
     fs(c, hexc("f4ead6"), 2.4)
-    for bx in (848, 1072):
+    for bx in (873, 1097):
         c.move_to(bx, 704)
-        c.line_to(bx + (-44 if bx < 960 else 44), 872)
+        c.line_to(bx + (-44 if bx < 985 else 44), 872)
         stroke(c, 3.5, hexc("c43b38"))
 
-    # Serving brass casserole / rice bowl & steel water glass in center
+    # Serving brass casserole / rice bowl & brass diya in center
     c.save()
-    c.translate(960, 760)
+    c.translate(985, 760)
     c.scale(1.0, 0.55)
-    c.arc(0, 6, 46, 0, 6.3)
+    c.arc(0, 6, 44, 0, 6.3)
     fs(c, hexc("d69d3c"), 2.8)
-    c.arc(0, 0, 42, 0, 6.3)
+    c.arc(0, 0, 40, 0, 6.3)
     fs(c, hexc("e8b954"), 2.2)
     c.restore()
-    _steam_wisp(c, 960, 735, t, phase=1.4, height=68.0)
+    _steam_wisp(c, 985, 735, t, phase=1.4, height=68.0)
 
-    # Brass diya / warm candle centerpiece glowing gently on runner
-    draw_diya(c, 960, 825, t, sc=0.95)
+    # Brass diya centerpiece glowing gently on runner
+    draw_diya(c, 985, 825, t, sc=0.95)
 
     # Steel water glasses
-    for gx, gy in ((640, 736), (1305, 736)):
+    for gx, gy in ((640, 736), (1325, 736)):
         poly(c, [(gx - 15, gy - 44), (gx + 15, gy - 44), (gx + 12, gy), (gx - 12, gy)])
         fs(c, hexc("d2dae4"), 2.4)
         c.save()
@@ -440,47 +442,42 @@ def _draw_dining_table(c, t):
         fs(c, hexc("82c0e0"), 1.8)
         c.restore()
 
-    # Two full thalis: Child's thali (left) and Mother's thali (right)
-    _draw_steel_thali(c, 775, 776, 128, 66, t, has_rotis=True, steam_phase=0.2)
-    _draw_steel_thali(c, 1145, 778, 134, 68, t, has_rotis=True, steam_phase=2.1)
+    # Two full thalis: Child's thali (aligned under spoon) and Mother's thali
+    _draw_steel_thali(c, 808, 776, 128, 66, t, has_rotis=True, steam_phase=0.2)
+    _draw_steel_thali(c, 1168, 778, 134, 68, t, has_rotis=True, steam_phase=2.1)
 
 
 def _child_eating_state(t):
-    """Compute child arm kinematics, expression, and whether food is still on spoon."""
+    """Compute child arm kinematics, spoon angle, expression, and food on spoon."""
     if t < 0.70:
-        # Scoop bite in thali
         u = ease(t / 0.70)
         pose, pose2, k = "eat_scoop", "eat_scoop", 0.0
         a1 = POSES["eat_scoop"]["fa1"] + 0.04 * math.sin(u * math.pi)
         a2 = POSES["eat_scoop"]["fa2"] - 0.06 * math.sin(u * math.pi)
-        expr, food = "kid_eager", True
+        expr, food, srot = "kid_eager", True, 1.08
     elif t < 1.95:
-        # Lift spoon steadily toward mouth
         u = ease((t - 0.70) / 1.25)
         pose, pose2, k = "eat_scoop", "eat_bite", u
         a1 = lerp(POSES["eat_scoop"]["fa1"], POSES["eat_bite"]["fa1"], u)
         a2 = lerp(POSES["eat_scoop"]["fa2"], POSES["eat_bite"]["fa2"], u)
         expr = "kid_bite" if u > 0.78 else "kid_eager"
-        food = True
+        food, srot = True, lerp(1.08, 0.45, u)
     elif t < 2.85:
-        # Hold bite at open mouth -> swallow
         pose, pose2, k = "eat_bite", "eat_bite", 0.0
         a1, a2 = POSES["eat_bite"]["fa1"], POSES["eat_bite"]["fa2"]
         expr = "kid_bite" if t < 2.60 else "kid_yum"
-        food = t < 2.55
+        food, srot = (t < 2.55), 0.45
     elif t < 3.90:
-        # Lower empty spoon cleanly back down to thali
         u = ease((t - 2.85) / 1.05)
         pose, pose2, k = "eat_bite", "eat_scoop", u
         a1 = lerp(POSES["eat_bite"]["fa1"], POSES["eat_scoop"]["fa1"], u)
         a2 = lerp(POSES["eat_bite"]["fa2"], POSES["eat_scoop"]["fa2"], u)
-        expr, food = "kid_yum", False
+        expr, food, srot = "kid_yum", False, lerp(0.45, 1.08, u)
     else:
-        # Rest happily & enjoy meal
         pose, pose2, k = "eat_scoop", "eat_scoop", 0.0
         a1, a2 = POSES["eat_scoop"]["fa1"], POSES["eat_scoop"]["fa2"]
-        expr, food = "kid_yum", False
-    return pose, pose2, k, a1, a2, expr, food
+        expr, food, srot = "kid_yum", False, 1.08
+    return pose, pose2, k, a1, a2, expr, food, srot
 
 
 def render_frame(t):
@@ -498,8 +495,8 @@ def render_frame(t):
         bg_blur = 3.8
     else:
         lt, dur = t - 2.50, 2.50
-        zoom = (1.26, 1.38)
-        focus = (935.0, 520.0)
+        zoom = (1.30, 1.43)
+        focus = (920.0, 510.0)
         drift = -5.0
         bg_blur = 5.0
 
@@ -516,7 +513,7 @@ def render_frame(t):
     _draw_dining_chairs(c)
 
     # Child (left, facing slightly right toward food & Mom)
-    pose, pose2, k, a1, a2, kid_expr, has_food = _child_eating_state(t)
+    pose, pose2, k, a1, a2, kid_expr, has_food, spoon_rot = _child_eating_state(t)
     kid_blink = _blink_at(t, (1.15, 3.65))
     c.save()
     c.translate(CHILD_CX, CHILD_CY)
@@ -546,7 +543,7 @@ def render_frame(t):
 
     # Table surface & meal occludes lower bodies cleanly, then spoon hand stays visible above thali
     _draw_dining_table(c, t)
-    _draw_child_spoon_hand(c, CHILD_CX, CHILD_CY, CHILD_SC, t, a1, a2, food_on_spoon=has_food)
+    _draw_child_spoon_hand(c, CHILD_CX, CHILD_CY, CHILD_SC, t, a1, a2, food_on_spoon=has_food, spoon_rot=spoon_rot)
     c.restore()
 
     # Layer 3: Warm atmospheric lighting, dust motes, subtle foreground table depth & vignette
