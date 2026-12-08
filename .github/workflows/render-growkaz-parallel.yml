@@ -1,0 +1,80 @@
+name: GrowKaz Parallel Render (14 Shards)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  render-shards:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Cairo, Pillow, NumPy & FFmpeg
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq python3-cairo python3-pil python3-numpy ffmpeg
+      - name: Render Assigned Frame Range + QC Sheet
+        run: |
+          TOTAL=150
+          SHARDS=14
+          CHUNK=$(( (TOTAL + SHARDS - 1) / SHARDS ))
+          START=$(( ${{ matrix.shard }} * CHUNK ))
+          END=$(( START + CHUNK - 1 ))
+          if [ $END -ge $TOTAL ]; then END=$((TOTAL - 1)); fi
+          mkdir -p out/frames
+          if [ "${{ matrix.shard }}" = "0" ]; then
+            python3 mom_child_dinner.py qc out
+          fi
+          if [ $START -lt $TOTAL ]; then
+            echo "Shard ${{ matrix.shard }} rendering frames $START..$END"
+            python3 mom_child_dinner.py frames "$START" "$END" out/frames
+          fi
+      - name: Upload Shard Frames
+        uses: actions/upload-artifact@v4
+        with:
+          name: gk-shard-${{ matrix.shard }}
+          path: out/frames/f_*.png
+          if-no-files-found: ignore
+      - name: Upload QC Contact Sheet
+        if: matrix.shard == 0
+        uses: actions/upload-artifact@v4
+        with:
+          name: GrowKaz-QC-Sheet
+          path: out/qc_contact_sheet.jpg
+
+  merge-final:
+    needs: render-shards
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Python Audio/FFmpeg Deps
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq python3-numpy ffmpeg
+      - name: Download All Shard Frames
+        uses: actions/download-artifact@v4
+        with:
+          path: downloaded_shards
+      - name: Assemble 1080p H.264 MP4 + Cozy Audio Mix
+        run: |
+          mkdir -p merged_frames
+          find downloaded_shards -name "f_*.png" -exec mv -t merged_frames {} +
+          COUNT=$(ls -1 merged_frames/f_*.png | wc -l)
+          echo "Total frames collected: $COUNT"
+          test "$COUNT" -eq 150
+          ffmpeg -y -v error -framerate 30 -i merged_frames/f_%04d.png \
+            -c:v libx264 -preset slow -crf 18 -pix_fmt yuv420p video_only.mp4
+          python3 mom_child_dinner.py audio mom_child_audio.wav
+          ffmpeg -y -v error -i video_only.mp4 -i mom_child_audio.wav \
+            -af "loudnorm=I=-16:TP=-1.5" \
+            -c:v copy -c:a aac -b:a 192k -shortest Mom_Child_Dinner_5s.mp4
+          ls -lh Mom_Child_Dinner_5s.mp4
+      - name: Upload Final 1080p Video
+        uses: actions/upload-artifact@v4
+        with:
+          name: GrowKaz-Mom-Child-Dinner-5s
+          path: Mom_Child_Dinner_5s.mp4
