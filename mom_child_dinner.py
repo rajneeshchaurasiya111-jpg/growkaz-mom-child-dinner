@@ -18,7 +18,7 @@ import engine as E
 from engine import (
     CAST, EXPR, FPS, H, LINE, MOODS, POSES, W,
     blur_layer, cam_transform, character, clamp, darker, dust, ease,
-    ease_out, fs, glow, hexc, lerp, poly, rrect, shade, stroke, vignette,
+    fg_silhouette, fs, glow, hexc, lerp, poly, rrect, shade, stroke, vignette,
 )
 from indian_sets import draw_diya
 
